@@ -130,6 +130,8 @@
     border-radius:12px; cursor:pointer;
   }
   .speak:active{transform:scale(.96);}
+  /* flashcards: a normal scrolling list, never a centred block that overflows upward */
+  .stage.flash{justify-content:flex-start; max-height:none;}
   /* typing */
   .stage.typing{justify-content:flex-start;}
   .typewrap{display:flex; flex-direction:column; gap:10px;}
@@ -157,8 +159,13 @@
   .verdict.no{color:var(--bad);}
   /* cards (learn) */
   .cards{display:grid; grid-template-columns:1fr; gap:10px;}
-  @media (min-width:560px){ .cards{grid-template-columns:1fr 1fr;} }
+  @media (min-width:560px){
+    .cards{grid-template-columns:1fr 1fr; align-content:start; grid-auto-rows:minmax(74px,auto);}
+    .card{flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; min-height:74px;}
+    .card .en{text-align:left;}
+  }
   .card{
+    width:100%;
     text-align:left; border:1px solid var(--line); background:var(--glass); color:var(--ink);
     border-radius:16px; padding:14px 16px; cursor:pointer; font-family:inherit;
     display:flex; align-items:baseline; justify-content:space-between; gap:12px;
@@ -600,7 +607,7 @@
     $("prompt").innerHTML = '<span class="kicker">'+topicMeta(state.topic).name+'</span>'+
       '<span class="q" style="font-size:clamp(19px,5vw,24px)">Tap a card to hear it 🔊</span>';
     setBar(100,false);
-    $("stage").className = "stage";
+    $("stage").className = "stage flash";
     var html='<div class="cards">';
     for(var i=0;i<items.length;i++){
       html += '<button class="card" data-i="'+i+'"><span class="es">'+items[i].es+'</span>'+
