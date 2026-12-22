@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1024">
+<title>Español 1 — Práctica</title>
+<style>
+  :root{
+    --ink:#f2f5ff;
+    --dim:#9aa6c9;
+    --glass:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.13);
+    --violet:#a78bfa;
+    --violet-deep:#7c5cff;
+    --lime:#bef264;
+    --good:#34d399;
+    --bad:#fb7185;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 700px at 12% -12%, rgba(124,92,255,.55) 0%, rgba(124,92,255,0) 58%),
+      radial-gradient(900px 620px at 105% 2%, rgba(56,189,248,.30) 0%, rgba(56,189,248,0) 55%),
+      #0b1024;
+    background-attachment:fixed;
+    overflow-x:hidden;
+    -webkit-text-size-adjust:100%;
+    user-select:none; -webkit-user-select:none;
+  }
+  #app{
+    max-width:820px; margin:0 auto;
+    padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 20px);
+    min-height:100vh; min-height:-webkit-fill-available;
+    display:flex; flex-direction:column;
+  }
+  /* ---------- header ---------- */
+  .topbar{display:flex; align-items:center; gap:10px; margin-bottom:12px; min-height:48px;}
+  .iconbtn{
+    border:1px solid var(--line); border-radius:14px; background:var(--glass); color:var(--ink);
+    font-size:20px; width:46px; height:44px; display:grid; place-items:center;
+    cursor:pointer; transition:transform .12s, background .2s;
+  }
+  .iconbtn:active{transform:scale(.94); background:rgba(255,255,255,.16);}
+  .iconbtn.off{opacity:.4;}
+  .spacer{flex:1;}
+  .pill{
+    display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--glass);
+    font-weight:800; font-size:15px; padding:10px 14px; border-radius:14px; letter-spacing:.2px;
+  }
+  .pill .star{color:var(--lime);}
+  /* ---------- screens ---------- */
+  .screen{display:none; animation:rise .26s ease both; min-height:0;}
+  .screen.active{display:block;}
+  #scr-play.active{display:flex; flex-direction:column; flex:1 1 auto; min-height:0;}
+  #scr-done.active{display:flex; align-items:center; justify-content:center; flex:1 1 auto;}
+  @keyframes rise{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:none;}}
+  h1{font-size:clamp(30px,8vw,46px); margin:4px 0 6px; line-height:1.02; letter-spacing:-1px; font-weight:800;}
+  h1 em{font-style:normal; background:linear-gradient(100deg,var(--lime),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .sub{color:var(--dim); font-size:clamp(14px,3.8vw,16px); margin:0 0 18px; line-height:1.45;}
+  /* ---------- topic tiles ---------- */
+  .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px;}
+  @media (min-width:600px){ .grid{grid-template-columns:repeat(3,1fr);} }
+  .tile{
+    text-align:left; border:1px solid var(--line); background:var(--glass); color:var(--ink);
+    border-radius:20px; padding:16px 14px; cursor:pointer; font-family:inherit;
+    display:flex; flex-direction:column; gap:4px; min-height:104px; justify-content:center;
+    transition:transform .13s, background .2s;
+  }
+  .tile:active{transform:scale(.97); background:rgba(255,255,255,.13);}
+  .tile .t{font-weight:800; font-size:17px; letter-spacing:-.2px;}
+  .tile .s{color:var(--dim); font-size:12.5px; font-weight:600;}
+  .tile .em{font-size:22px; margin-bottom:2px;}
+  .tile.mix{background:linear-gradient(135deg,rgba(190,242,100,.22),rgba(124,92,255,.35)); border-color:rgba(190,242,100,.35);}
+  /* ---------- mode list ---------- */
+  .modes{display:flex; flex-direction:column; gap:10px;}
+  .modecard{
+    border:1px solid var(--line); background:var(--glass); color:var(--ink); text-align:left;
+    border-radius:18px; padding:14px 16px; cursor:pointer; font-family:inherit;
+    display:flex; align-items:center; gap:14px; transition:transform .13s, background .2s;
+  }
+  .modecard:active{transform:scale(.98); background:rgba(255,255,255,.13);}
+  .modecard .n{
+    width:30px; height:30px; border-radius:10px; background:rgba(167,139,250,.22); color:var(--violet);
+    display:grid; place-items:center; font-weight:900; font-size:14px; flex:0 0 auto;
+  }
+  .modecard .mt{font-weight:800; font-size:16.5px; display:block;}
+  .modecard .md{color:var(--dim); font-size:12.5px; display:block; margin-top:2px; line-height:1.3;}
+  /* ---------- play ---------- */
+  .track{height:6px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden; margin-bottom:14px;}
+  .fill{height:100%; width:0%; background:linear-gradient(90deg,var(--violet-deep),var(--lime)); transition:width .3s ease;}
+  .fill.hot{background:linear-gradient(90deg,#fb7185,#fbbf24);}
+  .prompt{
+    background:var(--glass); border:1px solid var(--line); border-radius:20px; padding:16px 18px;
+    margin-bottom:12px; min-height:96px; display:flex; flex-direction:column; justify-content:center; gap:6px;
+  }
+  .prompt .kicker{font-size:11.5px; letter-spacing:1.4px; text-transform:uppercase; color:var(--violet); font-weight:800;}
+  .prompt .q{font-size:clamp(24px,6.5vw,34px); font-weight:800; line-height:1.12; letter-spacing:-.5px;}
+  .prompt .hintline{color:var(--dim); font-size:13px; font-weight:600;}
+  .streak{color:var(--lime); font-weight:800; font-size:13px;}
+  .stage{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; min-height:0; max-height:min(72vh,640px);}
+  .opts{display:grid; grid-template-columns:1fr; gap:10px; flex:0 1 auto; grid-auto-rows:minmax(58px,88px); min-height:0;}
+  .opt{
+    border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--ink);
+    border-radius:16px; padding:12px 16px; cursor:pointer; font-family:inherit;
+    font-size:clamp(16px,4.4vw,19px); font-weight:700; text-align:left;
+    display:flex; align-items:center; gap:10px; min-height:58px;
+    transition:transform .12s, background .15s, border-color .15s;
+  }
+  .opt:active{transform:scale(.985);}
+  .opt .tag{
+    width:24px; height:24px; border-radius:8px; background:rgba(255,255,255,.1); color:var(--dim);
+    font-size:12px; font-weight:900; display:grid; place-items:center; flex:0 0 auto;
+  }
+  .opt.correct{border-color:var(--good); background:rgba(52,211,153,.16); animation:pop .35s;}
+  .opt.correct .tag{background:var(--good); color:#052e21;}
+  .opt.wrong{border-color:var(--bad); background:rgba(251,113,133,.14); animation:shake .35s;}
+  .opt.wrong .tag{background:var(--bad); color:#3f0714;}
+  @keyframes pop{50%{transform:scale(1.02);}}
+  @keyframes shake{25%{transform:translateX(-6px);} 50%{transform:translateX(6px);} 75%{transform:translateX(-3px);}}
+  .speak{
+    align-self:flex-start; border:1px solid rgba(167,139,250,.5); background:rgba(167,139,250,.18);
+    color:var(--ink); font-family:inherit; font-weight:800; font-size:14px; padding:9px 14px;
+    border-radius:12px; cursor:pointer;
+  }
+  .speak:active{transform:scale(.96);}
+  /* typing */
+  .stage.typing{justify-content:flex-start;}
+  .typewrap{display:flex; flex-direction:column; gap:10px;}
+  #answer{
+    width:100%; font-family:inherit; font-size:22px; font-weight:700; color:var(--ink);
+    background:rgba(255,255,255,.07); border:1px solid var(--line); border-radius:16px;
+    padding:16px; outline:none; user-select:text; -webkit-user-select:text;
+  }
+  #answer:focus{border-color:var(--violet); background:rgba(167,139,250,.12);}
+  .accents{display:flex; gap:6px; flex-wrap:wrap;}
+  .accents button{
+    border:1px solid var(--line); background:rgba(255,255,255,.06); color:var(--ink);
+    font-family:inherit; font-size:16px; font-weight:700; width:40px; height:40px;
+    border-radius:10px; cursor:pointer;
+  }
+  .accents button:active{background:rgba(167,139,250,.3);}
+  .check{
+    border:0; border-radius:16px; background:linear-gradient(100deg,var(--violet-deep),#5b8def);
+    color:#fff; font-family:inherit; font-weight:800; font-size:17px; padding:16px; cursor:pointer;
+    min-height:56px;
+  }
+  .check:active{transform:scale(.985);}
+  .verdict{font-weight:800; font-size:15px; min-height:20px;}
+  .verdict.ok{color:var(--good);}
+  .verdict.no{color:var(--bad);}
+  /* cards (learn) */
+  .cards{display:grid; grid-template-columns:1fr; gap:10px;}
+  @media (min-width:560px){ .cards{grid-template-columns:1fr 1fr;} }
+  .card{
+    text-align:left; border:1px solid var(--line); background:var(--glass); color:var(--ink);
+    border-radius:16px; padding:14px 16px; cursor:pointer; font-family:inherit;
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+  }
+  .card:active{background:rgba(255,255,255,.14);}
+  .card .es{font-weight:800; font-size:18px;}
+  .card .en{color:var(--dim); font-size:13.5px; font-weight:600; text-align:right;}
+  /* done */
+  .donewrap{
+    background:var(--glass); border:1px solid var(--line); border-radius:22px; padding:26px 20px;
+    text-align:center; width:100%;
+  }
+  .donewrap .big{font-size:clamp(38px,11vw,54px); font-weight:900; letter-spacing:-2px; line-height:1;}
+  .donewrap h2{margin:10px 0 6px; font-size:22px; letter-spacing:-.4px;}
+  .donewrap p{color:var(--dim); margin:0 0 20px; font-weight:600; font-size:14.5px; line-height:1.5;}
+  .btnrow{display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
+  .primary{
+    border:0; border-radius:14px; background:linear-gradient(100deg,var(--violet-deep),#5b8def);
+    color:#fff; font-family:inherit; font-weight:800; font-size:16px; padding:15px 22px; cursor:pointer;
+  }
+  .primary.alt{background:rgba(255,255,255,.09); border:1px solid var(--line); color:var(--ink);}
+  .primary:active{transform:scale(.97);}
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:99;}
+  .foot{color:rgba(154,166,201,.75); font-size:12px; text-align:center; margin-top:16px; line-height:1.5;}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="app">
+
+  <div class="topbar">
+    <button class="iconbtn" id="backBtn" aria-label="Back">‹</button>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="voiceBtn" aria-label="Sound">🔊</button>
+    <div class="pill"><span class="star">★</span> <span id="starCount">0</span></div>
+  </div>
+
+  <section class="screen active" id="scr-home">
+    <h1>Español <em>1</em></h1>
+    <p class="sub">8 topics, 5 games. Turn the volume up — every word is spoken out loud.</p>
+    <div class="grid" id="topicGrid"></div>
+    <p class="foot">Works offline · no ads · nothing to install</p>
+  </section>
+
+  <section class="screen" id="scr-modes">
+    <h1 id="topicTitle">Tema</h1>
+    <p class="sub" id="topicSub">Elige un juego.</p>
+    <div class="modes" id="modeList"></div>
+  </section>
+
+  <section class="screen" id="scr-play">
+    <div class="track"><div class="fill" id="barFill"></div></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <section class="screen" id="scr-done">
+    <div class="donewrap">
+      <div class="big" id="doneBig">★</div>
+      <h2 id="doneTitle">¡Muy bien!</h2>
+      <p id="doneMsg"></p>
+      <div class="btnrow">
+        <button class="primary" id="againBtn">Play again</button>
+        <button class="primary alt" id="homeBtn">Pick a topic</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- content ---------------- */
+  var TOPICS = {
+    saludos:{ name:"Saludos", sub:"Greetings & courtesy", em:"👋", items:[
+      {es:"Hola", en:"hello"},
+      {es:"Buenos días", en:"good morning"},
+      {es:"Buenas tardes", en:"good afternoon"},
+      {es:"Buenas noches", en:"good evening"},
+      {es:"¿Cómo estás?", en:"how are you?"},
+      {es:"¿Cómo te llamas?", en:"what's your name?"},
+      {es:"Me llamo Ana.", en:"my name is Ana"},
+      {es:"Mucho gusto", en:"nice to meet you"},
+      {es:"Hasta luego", en:"see you later"},
+      {es:"Nos vemos", en:"see you"},
+      {es:"Por favor", en:"please"},
+      {es:"Gracias", en:"thank you"},
+      {es:"De nada", en:"you're welcome"},
+      {es:"Lo siento", en:"I'm sorry"},
+      {es:"Bien, gracias", en:"fine, thanks"},
+      {es:"¿De dónde eres?", en:"where are you from?"}
+    ]},
+    numeros:{ name:"Números", sub:"Numbers to 100", em:"🔢", items:[
+      {es:"cero", en:"zero"},
+      {es:"uno", en:"one"},
+      {es:"dos", en:"two"},
+      {es:"tres", en:"three"},
+      {es:"cuatro", en:"four"},
+      {es:"cinco", en:"five"},
+      {es:"seis", en:"six"},
+      {es:"siete", en:"seven"},
+      {es:"ocho", en:"eight"},
+      {es:"nueve", en:"nine"},
+      {es:"diez", en:"ten"},
+      {es:"once", en:"eleven"},
+      {es:"doce", en:"twelve"},
+      {es:"quince", en:"fifteen"},
+      {es:"veinte", en:"twenty"},
+      {es:"treinta", en:"thirty"},
+      {es:"cincuenta", en:"fifty"},
+      {es:"cien", en:"one hundred"}
+    ]},
+    escuela:{ name:"La escuela", sub:"School & supplies", em:"🎒", items:[
+      {es:"la clase", en:"the class"},
+      {es:"el maestro", en:"the teacher"},
+      {es:"el estudiante", en:"the student"},
+      {es:"el libro", en:"the book"},
+      {es:"el cuaderno", en:"the notebook"},
+      {es:"el lápiz", en:"the pencil"},
+      {es:"el bolígrafo", en:"the pen"},
+      {es:"la mochila", en:"the backpack"},
+      {es:"el pupitre", en:"the desk"},
+      {es:"la tarea", en:"the homework"},
+      {es:"el examen", en:"the test"},
+      {es:"la pizarra", en:"the board"},
+      {es:"la silla", en:"the chair"},
+      {es:"la biblioteca", en:"the library"},
+      {es:"la oficina", en:"the office"},
+      {es:"el horario", en:"the schedule"}
+    ]},
+    tiempo:{ name:"Hora y fecha", sub:"Time, days, months", em:"🗓️", items:[
+      {es:"el reloj", en:"the clock"},
+      {es:"la hora", en:"the hour"},
+      {es:"el minuto", en:"the minute"},
+      {es:"la mañana", en:"the morning"},
+      {es:"la tarde", en:"the afternoon"},
+      {es:"la noche", en:"the night"},
+      {es:"hoy", en:"today"},
+      {es:"mañana", en:"tomorrow"},
+      {es:"ayer", en:"yesterday"},
+      {es:"la semana", en:"the week"},
+      {es:"el lunes", en:"Monday"},
+      {es:"el viernes", en:"Friday"},
+      {es:"el sábado", en:"Saturday"},
+      {es:"enero", en:"January"},
+      {es:"julio", en:"July"},
+      {es:"diciembre", en:"December"},
+      {es:"el cumpleaños", en:"the birthday"}
+    ]},
+    familia:{ name:"La familia", sub:"Family & people", em:"👨‍👩‍👧", items:[
+      {es:"la madre", en:"the mother"},
+      {es:"el padre", en:"the father"},
+      {es:"el hermano", en:"the brother"},
+      {es:"la hermana", en:"the sister"},
+      {es:"el abuelo", en:"the grandfather"},
+      {es:"la abuela", en:"the grandmother"},
+      {es:"el tío", en:"the uncle"},
+      {es:"la tía", en:"the aunt"},
+      {es:"el primo", en:"the cousin (boy)"},
+      {es:"la prima", en:"the cousin (girl)"},
+      {es:"el hijo", en:"the son"},
+      {es:"la hija", en:"the daughter"},
+      {es:"el amigo", en:"the friend (boy)"},
+      {es:"la mascota", en:"the pet"},
+      {es:"simpático", en:"nice"},
+      {es:"cómico", en:"funny"},
+      {es:"alto", en:"tall"}
+    ]},
+    comida:{ name:"La comida", sub:"Food & the table", em:"🍽️", items:[
+      {es:"el desayuno", en:"breakfast"},
+      {es:"el almuerzo", en:"lunch"},
+      {es:"la cena", en:"dinner"},
+      {es:"el pan", en:"the bread"},
+      {es:"el queso", en:"the cheese"},
+      {es:"el pollo", en:"the chicken"},
+      {es:"la carne", en:"the meat"},
+      {es:"el arroz", en:"the rice"},
+      {es:"las verduras", en:"the vegetables"},
+      {es:"la fruta", en:"the fruit"},
+      {es:"el jugo", en:"the juice"},
+      {es:"la leche", en:"the milk"},
+      {es:"el postre", en:"the dessert"},
+      {es:"la cuenta", en:"the bill"},
+      {es:"el menú", en:"the menu"},
+      {es:"delicioso", en:"delicious"},
+      {es:"Tengo hambre", en:"I'm hungry"}
+    ]},
+    verbos:{ name:"Los verbos", sub:"Common verbs", em:"🏃", items:[
+      {es:"hablar", en:"to speak"},
+      {es:"estudiar", en:"to study"},
+      {es:"trabajar", en:"to work"},
+      {es:"escuchar", en:"to listen"},
+      {es:"mirar", en:"to watch"},
+      {es:"escribir", en:"to write"},
+      {es:"leer", en:"to read"},
+      {es:"comer", en:"to eat"},
+      {es:"beber", en:"to drink"},
+      {es:"correr", en:"to run"},
+      {es:"vivir", en:"to live"},
+      {es:"tener", en:"to have"},
+      {es:"querer", en:"to want"},
+      {es:"ir", en:"to go"},
+      {es:"hacer", en:"to do"},
+      {es:"jugar", en:"to play"},
+      {es:"ayudar", en:"to help"}
+    ]},
+    preguntas:{ name:"Las preguntas", sub:"Question words", em:"❓", items:[
+      {es:"¿Qué?", en:"what?"},
+      {es:"¿Quién?", en:"who?"},
+      {es:"¿Dónde?", en:"where?"},
+      {es:"¿Cuándo?", en:"when?"},
+      {es:"¿Cómo?", en:"how?"},
+      {es:"¿Por qué?", en:"why?"},
+      {es:"¿Cuánto?", en:"how much?"},
+      {es:"¿Cuántos?", en:"how many?"},
+      {es:"¿Cuál?", en:"which?"},
+      {es:"¿Adónde?", en:"to where?"}
+    ]}
+  };
+
+  var MODES = [
+    {id:"cards", n:"1", title:"Flashcards",  desc:"See the word, say it with your eyes and ears."},
+    {id:"listen", n:"2", title:"Listen",     desc:"Hear Spanish, pick the meaning."},
+    {id:"trans", n:"3", title:"Translate",   desc:"English in front of you — choose the Spanish."},
+    {id:"type",  n:"4", title:"Type it",      desc:"Spell the Spanish word yourself."},
+    {id:"rapid", n:"5", title:"Rapid fire",  desc:"60 seconds, as many as you can."}
+  ];
+
+  var RAPID_MS = 60000;
+
+  /* ---------------- storage ---------------- */
+  function load(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
+  function save(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+  var state = {
+    topic:null, mode:null, queue:[], idx:0, firstTry:0, attempts:0,
+    stars: parseInt(load("es1_stars","0"),10) || 0,
+    best: parseInt(load("es1_best","0"),10) || 0,
+    voice: load("es1_voice","on") === "on",
+    locked:false, streak:0, score:0, timeLeft:0, tick:null, session:0
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function shuffle(a){
+    var r=a.slice();
+    for(var i=r.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=r[i]; r[i]=r[j]; r[j]=t; }
+    return r;
+  }
+  function norm(s){
+    s = (s||"").toLowerCase().trim();
+    try{ s = s.normalize("NFD").replace(/[\u0300-\u036f]/g,""); }catch(e){}
+    return s.replace(/[¿?¡!.,;:"'`´]/g,"").replace(/\s+/g," ").trim();
+  }
+  function show(id){
+    var s=document.querySelectorAll(".screen");
+    for(var i=0;i<s.length;i++){ s[i].classList.toggle("active", s[i].id===id); }
+    $("backBtn").style.visibility = (id === "scr-home") ? "hidden" : "visible";
+    window.scrollTo(0,0);
+  }
+  function refreshStars(){ $("starCount").textContent = state.stars; }
+  function addStar(n){
+    var k = n || 1;
+    state.stars += k; save("es1_stars", String(state.stars)); refreshStars();
+  }
+  function topicItems(key){
+    if(key === "mix"){
+      var all=[];
+      for(var k in TOPICS){ if(TOPICS.hasOwnProperty(k)) all = all.concat(TOPICS[k].items); }
+      return all;
+    }
+    return TOPICS[key].items;
+  }
+  function topicMeta(key){
+    if(key === "mix") return {name:"Mezcla", sub:"Everything mixed", em:"🌎"};
+    return TOPICS[key];
+  }
+
+  /* ---------------- speech ---------------- */
+  var esVoice = null;
+  function pickVoice(){
+    if(!("speechSynthesis" in window)) return;
+    var vs = window.speechSynthesis.getVoices() || [];
+    for(var i=0;i<vs.length;i++){
+      var l=(vs[i].lang||"").toLowerCase();
+      if(l.indexOf("es")===0){ esVoice = vs[i]; return; }
+    }
+  }
+  if("speechSynthesis" in window){
+    pickVoice();
+    window.speechSynthesis.onvoiceschanged = pickVoice;
+    document.addEventListener("touchstart", function prime(){
+      pickVoice();
+      try{ window.speechSynthesis.cancel(); }catch(e){}
+      document.removeEventListener("touchstart", prime);
+    }, {passive:true});
+  }
+  function say(text, rate){
+    if(!state.voice || !("speechSynthesis" in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "es-ES";
+      if(esVoice) u.voice = esVoice;
+      u.rate = rate || 0.9;
+      u.pitch = 1;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function sayEn(text){
+    if(!state.voice || !("speechSynthesis" in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US"; u.rate = 1;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------------- audio ---------------- */
+  var actx=null;
+  function beep(freqs, dur){
+    if(!state.voice) return;
+    try{
+      if(!actx){ var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; actx = new AC(); }
+      if(actx.state === "suspended") actx.resume();
+      var t0 = actx.currentTime;
+      for(var i=0;i<freqs.length;i++){
+        var o=actx.createOscillator(), g=actx.createGain();
+        o.type="sine"; o.frequency.value=freqs[i];
+        var st=t0+i*(dur/freqs.length);
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(0.13, st+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, st+dur/freqs.length);
+        o.connect(g); g.connect(actx.destination);
+        o.start(st); o.stop(st+dur/freqs.length+0.02);
+      }
+    }catch(e){}
+  }
+  function good(){ beep([720,960,1240], .26); }
+  function bad(){ beep([300,220], .2); }
+
+  /* ---------------- confetti ---------------- */
+  var cv=$("confetti"), cx=cv.getContext("2d"), parts=[], raf=null;
+  function sizeCanvas(){
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=Math.floor(window.innerWidth*dpr); cv.height=Math.floor(window.innerHeight*dpr);
+    cv.style.width=window.innerWidth+"px"; cv.style.height=window.innerHeight+"px";
+    cx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  sizeCanvas();
+  window.addEventListener("resize", sizeCanvas);
+  function burst(n){
+    var cols=["#bef264","#a78bfa","#5b8def","#34d399","#fbbf24","#ffffff"];
+    for(var i=0;i<n;i++){
+      parts.push({
+        x:window.innerWidth/2+(Math.random()-.5)*160, y:window.innerHeight*.3,
+        vx:(Math.random()-.5)*7, vy:-6-Math.random()*8,
+        g:.28+Math.random()*.12, s:5+Math.random()*6,
+        c:cols[Math.floor(Math.random()*cols.length)],
+        r:Math.random()*Math.PI, vr:(Math.random()-.5)*.3, life:80+Math.random()*40
+      });
+    }
+    if(!raf) raf=requestAnimationFrame(tick);
+  }
+  function tick(){
+    cx.clearRect(0,0,window.innerWidth,window.innerHeight);
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];
+      p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.vx*=.995; p.r+=p.vr; p.life--;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r);
+      cx.globalAlpha=Math.max(0,Math.min(1,p.life/40));
+      cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); cx.restore();
+      if(p.life<=0||p.y>window.innerHeight+40) parts.splice(i,1);
+    }
+    if(parts.length){ raf=requestAnimationFrame(tick); } else { raf=null; cx.clearRect(0,0,window.innerWidth,window.innerHeight); }
+  }
+
+  /* ---------------- home / modes ---------------- */
+  function renderHome(){
+    var html="";
+    for(var k in TOPICS){
+      if(!TOPICS.hasOwnProperty(k)) continue;
+      html += '<button class="tile" data-topic="'+k+'"><div class="em">'+TOPICS[k].em+'</div>'+
+              '<div class="t">'+TOPICS[k].name+'</div><div class="s">'+TOPICS[k].sub+'</div></button>';
+    }
+    html += '<button class="tile mix" data-topic="mix"><div class="em">🌎</div>'+
+            '<div class="t">Mezcla</div><div class="s">Everything mixed</div></button>';
+    $("topicGrid").innerHTML = html;
+    show("scr-home");
+  }
+  $("topicGrid").addEventListener("click", function(e){
+    var b=e.target.closest("[data-topic]"); if(!b) return;
+    state.topic = b.getAttribute("data-topic");
+    renderModes();
+  });
+
+  function renderModes(){
+    var m = topicMeta(state.topic);
+    $("topicTitle").textContent = m.name;
+    $("topicSub").textContent = m.sub + " — pick a game.";
+    var html="";
+    for(var i=0;i<MODES.length;i++){
+      var d=MODES[i];
+      html += '<button class="modecard" data-mode="'+d.id+'"><span class="n">'+d.n+'</span>'+
+              '<span><span class="mt">'+d.title+'</span><span class="md">'+d.desc+'</span></span></button>';
+    }
+    $("modeList").innerHTML = html;
+    show("scr-modes");
+  }
+
+  $("modeList").addEventListener("click", function(e){
+    var b=e.target.closest("[data-mode]"); if(!b) return;
+    startGame(b.getAttribute("data-mode"));
+  });
+
+  /* ---------------- session ---------------- */
+  function startGame(mode){
+    clearInterval(state.tick); state.tick=null;
+    state.session++;
+    state.mode=mode; state.idx=0; state.firstTry=0; state.attempts=0;
+    state.locked=false; state.streak=0; state.score=0;
+    var items = topicItems(state.topic);
+    if(mode === "cards"){ renderCards(items); return; }
+    if(mode === "rapid"){ startRapid(items); return; }
+    state.queue = shuffle(items).slice(0, Math.min(10, items.length));
+    show("scr-play");
+    renderRound();
+  }
+
+  function setBar(pct, hot){
+    var f=$("barFill");
+    f.style.width = Math.max(0, Math.min(100,pct)) + "%";
+    f.classList.toggle("hot", !!hot);
+  }
+
+  /* ---------------- flashcards ---------------- */
+  function renderCards(items){
+    $("prompt").innerHTML = '<span class="kicker">'+topicMeta(state.topic).name+'</span>'+
+      '<span class="q" style="font-size:clamp(19px,5vw,24px)">Tap a card to hear it 🔊</span>';
+    setBar(100,false);
+    $("stage").className = "stage";
+    var html='<div class="cards">';
+    for(var i=0;i<items.length;i++){
+      html += '<button class="card" data-i="'+i+'"><span class="es">'+items[i].es+'</span>'+
+              '<span class="en">'+items[i].en+'</span></button>';
+    }
+    html += '</div>';
+    $("stage").innerHTML = html;
+    show("scr-play");
+    $("stage").onclick = function(e){
+      var b=e.target.closest("[data-i]"); if(!b) return;
+      say(items[parseInt(b.getAttribute("data-i"),10)].es);
+      b.style.background="rgba(167,139,250,.22)";
+      setTimeout(function(){ b.style.background=""; }, 220);
+    };
+  }
+
+  /* ---------------- one question ---------------- */
+  function renderRound(){
+    state.locked=false;
+    $("stage").className = "stage";
+    var it = state.queue[state.idx];
+    var items = topicItems(state.topic);
+    setBar((state.idx / state.queue.length) * 100, false);
+    $("stage").onclick = null;
+
+    if(state.mode === "listen"){
+      $("prompt").innerHTML = '<span class="kicker">Escucha</span>'+
+        '<span class="q" style="font-size:clamp(18px,4.8vw,22px)">What does it mean?</span>'+
+        '<button class="speak" id="replay">🔊 Play again</button>'+
+        (state.streak>=3 ? '<span class="streak">🔥 '+state.streak+' in a row</span>' : '');
+      var opts = shuffle(pickOthers(items, it, 3).concat([it]));
+      var h='<div class="opts">';
+      for(var i=0;i<opts.length;i++){
+        h += '<button class="opt" data-key="'+escapeAttr(opts[i].en)+'"><span class="tag">'+String.fromCharCode(65+i)+'</span><span>'+opts[i].en+'</span></button>';
+      }
+      h += '</div>';
+      $("stage").innerHTML = h;
+      $("replay").onclick = function(ev){ ev.stopPropagation(); say(it.es); };
+      setTimeout(function(){ if(state.mode==="listen") say(it.es); }, 300);
+      bindOptions(it, "en");
+    }
+    else if(state.mode === "trans"){
+      $("prompt").innerHTML = '<span class="kicker">Traduce</span><span class="q">'+it.en+'</span>'+
+        '<span class="hintline">Choose the Spanish</span>'+
+        (state.streak>=3 ? '<span class="streak">🔥 '+state.streak+' in a row</span>' : '');
+      var opts2 = shuffle(pickOthers(items, it, 3).concat([it]));
+      var h2='<div class="opts">';
+      for(var j=0;j<opts2.length;j++){
+        h2 += '<button class="opt" data-key="'+escapeAttr(opts2[j].es)+'"><span class="tag">'+String.fromCharCode(65+j)+'</span><span>'+opts2[j].es+'</span></button>';
+      }
+      h2 += '</div>';
+      $("stage").innerHTML = h2;
+      bindOptions(it, "es");
+    }
+    else if(state.mode === "type"){
+      renderType(it);
+    }
+  }
+
+  function escapeAttr(s){ return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+
+  function pickOthers(pool, target, n){
+    var others = pool.filter(function(x){ return x.es !== target.es; });
+    return shuffle(others).slice(0, n);
+  }
+
+  function bindOptions(target, field){
+    var box = $("stage").querySelector(".opts");
+    if(!box) return;
+    var sess = state.session;
+    box.onclick = function(e){
+      var b = e.target.closest(".opt");
+      if(!b || state.locked) return;
+      if(b.getAttribute("data-key") === escapeAttr(target[field])){
+        state.locked = true;
+        b.classList.add("correct");
+        state.streak++;
+        if(state.attempts === 0){ state.firstTry++; addStar(1); burst(22); }
+        good();
+        say(target.es);
+        setTimeout(function(){
+          if(sess !== state.session) return;
+          state.attempts = 0; state.idx++;
+          if(state.idx >= state.queue.length) finish(state.firstTry, state.queue.length);
+          else renderRound();
+        }, 1150);
+      } else {
+        b.classList.add("wrong");
+        b.style.pointerEvents = "none";
+        state.attempts++; state.streak = 0;
+        bad();
+      }
+    };
+  }
+
+  /* ---------------- typing ---------------- */
+  function renderType(it){
+    $("stage").className = "stage typing";
+    $("prompt").innerHTML = '<span class="kicker">Escribe</span><span class="q">'+it.en+'</span>'+
+      '<span class="hintline">Type it in Spanish — accents are optional</span>';
+    $("stage").innerHTML =
+      '<div class="typewrap">' +
+        '<input id="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="en español…">' +
+        '<div class="accents" id="accents">' +
+          '<button data-a="á">á</button><button data-a="é">é</button><button data-a="í">í</button>' +
+          '<button data-a="ó">ó</button><button data-a="ú">ú</button><button data-a="ñ">ñ</button>' +
+          '<button data-a="¿">¿</button>' +
+        '</div>' +
+        '<div class="verdict" id="verdict"></div>' +
+        '<button class="check" id="checkBtn">Check answer</button>' +
+      '</div>';
+    var inp = $("answer");
+    setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 120);
+    $("accents").onclick = function(ev){
+      var b = ev.target.closest("[data-a]"); if(!b) return;
+      ev.preventDefault();
+      inp.value += b.getAttribute("data-a");
+      try{ inp.focus(); }catch(e){}
+    };
+    var sess = state.session;
+    function submit(){
+      if(state.locked || sess !== state.session) return;
+      var val = inp.value;
+      if(!val.trim()){ inp.style.borderColor = "#fb7185"; setTimeout(function(){ inp.style.borderColor=""; }, 400); return; }
+      state.locked = true;
+      if(norm(val) === norm(it.es)){
+        inp.style.borderColor = "#34d399";
+        $("verdict").textContent = "✓ ¡Correcto!";
+        $("verdict").className = "verdict ok";
+        state.streak++;
+        if(state.attempts === 0){ state.firstTry++; addStar(1); burst(22); }
+        good(); say(it.es);
+        setTimeout(function(){ if(sess === state.session) next(); }, 1300);
+      } else {
+        inp.style.borderColor = "#fb7185";
+        $("verdict").textContent = "✕ It's: " + it.es;
+        $("verdict").className = "verdict no";
+        state.attempts++; state.streak = 0;
+        bad(); say(it.es);
+        setTimeout(function(){ if(sess === state.session) next(); }, 1900);
+      }
+    }
+    function next(){
+      state.locked = false; state.attempts = 0; state.idx++;
+      if(state.idx >= state.queue.length) finish(state.firstTry, state.queue.length);
+      else renderRound();
+    }
+    $("checkBtn").onclick = submit;
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); submit(); } });
+  }
+
+  /* ---------------- rapid fire ---------------- */
+  function startRapid(items){
+    state.timeLeft = RAPID_MS;
+    state.score = 0; state.streak = 0; state.locked = false;
+    show("scr-play");
+    rapidQuestion(items);
+    var sess = state.session;
+    state.tick = setInterval(function(){
+      if(sess !== state.session){ clearInterval(state.tick); state.tick = null; return; }
+      state.timeLeft -= 100;
+      setBar((state.timeLeft / RAPID_MS) * 100, state.timeLeft < 12000);
+      var t = document.getElementById("timeLeft");
+      if(t) t.textContent = Math.max(0, Math.ceil(state.timeLeft / 1000));
+      if(state.timeLeft <= 0){ endRapid(); }
+    }, 100);
+  }
+
+  function rapidQuestion(items){
+    var it = items[Math.floor(Math.random()*items.length)];
+    var toSpanish = Math.random() < 0.55;
+    var pool = shuffle(pickOthers(items, it, 3).concat([it]));
+    var field = toSpanish ? "es" : "en";
+    var ask = toSpanish ? it.en : it.es;
+    setBar((state.timeLeft / RAPID_MS) * 100, state.timeLeft < 12000);
+    $("prompt").innerHTML = '<span class="kicker">Rapid fire · ' + state.score + ' pts' +
+        (state.streak >= 2 ? ' · 🔥' + state.streak : '') +
+        ' · ⏱ <span id="timeLeft">' + Math.max(0, Math.ceil(state.timeLeft / 1000)) + '</span>s</span>' +
+        '<span class="q">' + ask + '</span>' +
+        '<span class="hintline">' + (toSpanish ? "pick the Spanish" : "pick the meaning") + '</span>' +
+        (toSpanish ? '' : '<button class="speak" id="replay">🔊 Play again</button>');
+    $("stage").className = "stage";
+    var h='<div class="opts">';
+    for(var i=0;i<pool.length;i++){
+      h += '<button class="opt" data-key="'+escapeAttr(pool[i][field])+'"><span class="tag">'+String.fromCharCode(65+i)+'</span><span>'+pool[i][field]+'</span></button>';
+    }
+    h += '</div>';
+    $("stage").innerHTML = h;
+    if(!toSpanish) say(it.es);
+    var rp = $("replay");
+    if(rp) rp.onclick = function(ev){ ev.stopPropagation(); say(it.es); };
+    state.locked = false;
+    var rsess = state.session;
+    $("stage").querySelector(".opts").onclick = function(e){
+      var b = e.target.closest(".opt");
+      if(!b || state.locked) return;
+      state.locked = true;
+      if(b.getAttribute("data-key") === escapeAttr(it[field])){
+        b.classList.add("correct");
+        state.score++; state.streak++;
+        addStar(1); good();
+        if(state.streak > 0 && state.streak % 5 === 0){ burst(18); }
+        setTimeout(function(){ if(rsess === state.session && state.timeLeft > 0) rapidQuestion(items); }, 420);
+      } else {
+        b.classList.add("wrong");
+        var right = e.target.closest(".opts").querySelector('[data-key="'+escapeAttr(it[field])+'"]');
+        if(right) right.classList.add("correct");
+        state.streak = 0; bad();
+        setTimeout(function(){ if(rsess === state.session && state.timeLeft > 0) rapidQuestion(items); }, 750);
+      }
+    };
+  }
+
+  function endRapid(){
+    clearInterval(state.tick); state.tick=null;
+    var bonus = Math.round(state.score / 2);
+    if(bonus > 0) addStar(bonus);
+    if(state.score > state.best){ state.best = state.score; save("es1_best", String(state.best)); }
+    show("scr-done");
+    $("doneBig").textContent = state.score;
+    $("doneTitle").textContent = state.score >= 15 ? "¡Increíble!" : (state.score >= 8 ? "¡Muy bien!" : "¡Buen intento!");
+    $("doneMsg").textContent = "points in 60 seconds  ·  best " + state.best +
+      "  ·  ⭐ " + bonus + " bonus stars";
+    if(state.score >= 12) burst(50);
+    sayEn(state.score >= 8 ? "Nice work!" : "Good try!");
+  }
+
+  /* ---------------- finish ---------------- */
+  function finish(right, total){
+    show("scr-done");
+    var perfect = right === total;
+    $("doneBig").textContent = right + "/" + total;
+    $("doneTitle").textContent = perfect ? "¡Perfecto!" : (right >= total - 2 ? "¡Muy bien!" : "¡Buen intento!");
+    $("doneMsg").textContent = right + " right first try  ·  ⭐ " + right + (right === 1 ? " star" : " stars") + " earned";
+    if(perfect) burst(55);
+    sayEn(perfect ? "Perfect! Great job!" : "Good job!");
+  }
+
+  /* ---------------- bar ---------------- */
+  $("againBtn").onclick = function(){ startGame(state.mode); };
+  $("homeBtn").onclick = function(){ renderHome(); refreshStars(); };
+  $("backBtn").onclick = function(){
+    clearInterval(state.tick); state.tick = null; state.session++;
+    if($("scr-modes").classList.contains("active")) renderHome();
+    else if($("scr-play").classList.contains("active")) renderModes();
+    else renderHome();
+  };
+
+  function paintVoice(){
+    $("voiceBtn").textContent = state.voice ? "🔊" : "🔇";
+    $("voiceBtn").classList.toggle("off", !state.voice);
+  }
+  $("voiceBtn").onclick = function(){
+    state.voice = !state.voice;
+    save("es1_voice", state.voice ? "on" : "off");
+    paintVoice();
+    if(!state.voice && "speechSynthesis" in window){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  };
+
+  refreshStars(); paintVoice(); renderHome();
+})();
+</script>
+</body>
+</html>
